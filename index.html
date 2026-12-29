@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="terracotta">
+  <title>中歐二十日慢旅藍圖：布拉格、維也納、布達佩斯省力自由行全攻略</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Terracotta) */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+
+      /* Ink */
+      --on-surface: #261b15;
+      --on-surface-variant: #57483f;
+
+      /* Borders */
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+      --featured-border: #c98a6b;
+      --emerald-border: #b5d6c9;
+      --secondary-btn-border: #c4b29e;
+      --map-water: #e6ecea;
+      --map-land-muted: #efe6d8;
+      --map-land-active: #f7ebe0;
+
+      /* Accents */
+      --primary: #b84a24;
+      --on-primary: #ffffff;
+      --primary-container: #f7ebe0;
+      --on-primary-container: #7d2e12;
+      --secondary: #8f6524;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --error: #b82929;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #1d6356;
+      --warning: #8f6524;
+      --focus: #b84a24;
+
+      /* Data series */
+      --data-1: #b84a24;
+      --data-2: #1d6356;
+      --data-3: #b5893e;
+      --data-4: #8c3838;
+      --data-context: #a39384;
+
+      /* Fonts */
+      --font-headline: 'Noto Serif TC', 'Cormorant Garamond', serif;
+      --font-display-latin: 'Cormorant Garamond', 'Noto Serif TC', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 28px 28px 6px 6px;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --soft-shadow: 0 4px 18px rgb(38 27 21 / 0.04);
+      --soft-shadow-raised: 0 8px 28px rgb(38 27 21 / 0.07);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, var(--outline-variant), var(--data-3), var(--outline-variant));
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.35rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.25rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0875rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero & Headings */
+    .hero-header {
+      padding-block: var(--space-lg) var(--space-md);
+      text-align: center;
+    }
+
+    .kicker-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      margin-bottom: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.06em;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0 auto var(--space-md);
+      max-width: 24ch;
+    }
+
+    .title em {
+      font-style: italic;
+      color: var(--primary);
+      font-family: var(--font-display-latin);
+      padding-inline: var(--space-xs);
+    }
+
+    .hero-lede {
+      max-width: 62ch;
+      margin: 0 auto var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: clamp(1.02rem, 0.98rem + 0.3vw, 1.15rem);
+      line-height: 1.75;
+    }
+
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin: var(--space-lg) auto;
+      max-width: 720px;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Quick Jump Nav */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .chapter-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--secondary-btn-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .chapter-link:hover {
+      background: var(--primary-container);
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow);
+    }
+
+    /* Riad Arch Metric Cards */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+
+    .arch-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .arch-card.is-featured {
+      background: var(--primary-container);
+      border-color: var(--featured-border);
+    }
+
+    .arch-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+      margin-bottom: var(--space-xs);
+    }
+
+    .arch-numeral {
+      font-family: var(--font-display-latin);
+      font-weight: 600;
+      font-size: clamp(1.9rem, 1.5rem + 1.5vw, 2.55rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: lining-nums tabular-nums;
+      margin-bottom: var(--space-xs);
+    }
+    .arch-card.is-featured .arch-numeral {
+      color: var(--on-primary-container);
+    }
+
+    .arch-caption {
+      font-size: 0.875rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* Section Containers & Editorial Headings */
+    .narrative-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .tonal-band {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      border: var(--warm-hairline);
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+    }
+
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      letter-spacing: 0.08em;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .section-sub {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0;
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Badges & Buttons */
+    .badge-emerald {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--emerald-border);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .badge-terracotta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--featured-border);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .btn-primary, .btn-secondary, .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      box-shadow: var(--soft-shadow);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary, .filter-pill {
+      background: transparent;
+      color: var(--on-surface);
+      border: 1px solid var(--secondary-btn-border);
+    }
+    .btn-secondary:hover, .filter-pill:hover {
+      background: var(--surface-container-low);
+      box-shadow: var(--soft-shadow);
+    }
+    .filter-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Pillar 3-col Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .panel-card {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .panel-card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Interactive Route Map & Detail Panel */
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .map-frame {
+      background: var(--map-water);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    #route-map-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 420px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      background: var(--map-water);
+    }
+
+    #route-map-svg {
+      display: block;
+      width: 100%;
+      height: 420px;
+    }
+
+    .map-attribution {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .route-detail-panel {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .route-stop-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .stop-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .stop-chip:hover { background: var(--primary-container); }
+    .stop-chip.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Chart Card */
+    .chart-panel {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+      height: 310px;
+    }
+
+    /* City Itinerary Chapters (All 3 exposed in scroll flow) */
+    .city-chapter {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .city-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+    }
+
+    .city-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Compact Arched Day Ribbon */
+    .day-ribbon {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .day-arch-btn {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-md) var(--space-sm) var(--space-sm);
+      text-align: center;
+      cursor: pointer;
+      min-height: 86px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .day-arch-btn:hover {
+      background: var(--primary-container);
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow);
+    }
+    .day-arch-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--featured-border);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .day-num {
+      font-family: var(--font-display-latin);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .day-short-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .day-rhythm-tag {
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    .day-spotlight {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .day-hack-box {
+      background: var(--tertiary-container);
+      border: 1px solid var(--emerald-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-tertiary-container);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .day-food-box {
+      background: var(--primary-container);
+      border: 1px solid var(--featured-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-primary-container);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Collapsible Full Summary Table */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--rounded-lg);
+      border: var(--warm-hairline);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-align: left;
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Accommodation Explorer */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .hotel-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--soft-shadow);
+    }
+    .hotel-card.is-hidden { display: none; }
+
+    /* MAV Guide & Field Manual */
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .step-arch {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .step-num {
+      font-family: var(--font-display-latin);
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    /* Configurator & Persistent Checklist */
+    .planner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .form-select, .form-input {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+    }
+    .form-select {
+      padding-right: var(--space-xl);
+    }
+    .form-select:focus, .form-input:focus {
+      border-color: var(--primary);
+      outline: 2px solid var(--primary-container);
+    }
+
+    .inline-add-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .inline-add-row .form-field {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      margin-bottom: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .checklist-item.is-done {
+      background: var(--tertiary-container);
+      border-color: var(--emerald-border);
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checklist-label {
+      flex: 1;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .checklist-item.is-done .checklist-label {
+      text-decoration: line-through;
+      color: var(--on-tertiary-container);
+    }
+    .checklist-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--secondary);
+      display: block;
+    }
+    .remove-item-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .remove-item-btn:hover {
+      background: var(--primary-container);
+      color: var(--error);
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      overflow: hidden;
+      margin-block: var(--space-sm) var(--space-md);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--tertiary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .inline-status {
+      font-size: 0.85rem;
+      min-height: 1.4em;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .inline-status.is-error {
+      color: var(--error);
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Scroll reveal */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .map-layout,
+      .day-spotlight,
+      .planner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .city-chapter, .tonal-band {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .inline-add-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .day-ribbon {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-section {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HERO -->
+    <header class="hero-header">
+      <div class="kicker-row">
+        <span>中歐二十日熟齡慢旅指南</span>
+        <span>PRAGUE · VIENNA · BUDAPEST</span>
+      </div>
+      <h1 class="title">
+        五十歲後的不崩潰中歐<em>Slow Travel</em>藍圖
+      </h1>
+      <p class="hero-lede">
+        跨國自由行最消耗體力的，從來不是風景本身，而是天天收拾行李、搬箱上下地鐵與盲目爬坡。這份二十天動線只鎖定布拉格、維也納、布達佩斯三座平緩古城作為基地，結合點對點直達火車、纜車與電車攻頂、午後回房午休與匈牙利國鐵比價心法，讓熟齡旅人把力氣留給最美的光影與咖啡館。
+      </p>
+
+      <div class="ornament-rule" aria-hidden="true">◆ &nbsp; 20 DAYS · 3 BASES · ZERO RUSH &nbsp; ◆</div>
+
+      <nav class="chapter-nav" aria-label="章節快速跳轉">
+        <a class="chapter-link" href="#route-atlas"><i data-lucide="map" width="16" height="16"></i>中歐動線與車程對照</a>
+        <a class="chapter-link" href="#city-prague"><i data-lucide="landmark" width="16" height="16"></i>布拉格 Days 1–7</a>
+        <a class="chapter-link" href="#city-vienna"><i data-lucide="music" width="16" height="16"></i>維也納 Days 8–14</a>
+        <a class="chapter-link" href="#city-budapest"><i data-lucide="waves" width="16" height="16"></i>布達佩斯 Days 15–20</a>
+        <a class="chapter-link" href="#hotel-matrix"><i data-lucide="bed-double" width="16" height="16"></i>三城九間住宿選址</a>
+        <a class="chapter-link" href="#mav-manual"><i data-lucide="train-front" width="16" height="16"></i>MÁV國鐵與實用攻略</a>
+        <a class="chapter-link" href="#personal-planner"><i data-lucide="check-square" width="16" height="16"></i>個人化配置與清單</a>
+      </nav>
+
+      <div class="arch-grid">
+        <article class="arch-card is-featured">
+          <div class="arch-label">全程換宿次數</div>
+          <div class="arch-numeral">2 次</div>
+          <div class="arch-caption">7＋7＋6 天定點放射，行李少搬 80%</div>
+        </article>
+        <article class="arch-card">
+          <div class="arch-label">布拉格 65+ 交通</div>
+          <div class="arch-numeral">0 元</div>
+          <div class="arch-caption">隨身帶護照備查，電車地鐵免費搭</div>
+        </article>
+        <article class="arch-card">
+          <div class="arch-label">維也納七日交通票</div>
+          <div class="arch-numeral">25 €</div>
+          <div class="arch-caption">路面電車為主、地鐵為輔，跨步就上車</div>
+        </article>
+        <article class="arch-card">
+          <div class="arch-label">瓦豪河谷一日套票</div>
+          <div class="arch-numeral">77 €</div>
+          <div class="arch-caption">含火車、多瑙河遊船與梅爾克修道院</div>
+        </article>
+      </div>
+    </header>
+
+    <!-- CORE PILLARS -->
+    <section class="narrative-section reveal-section" aria-labelledby="pillars-heading">
+      <div class="section-header">
+        <span class="section-kicker">核心哲學 · THE SLOW TRAVEL DOCTRINE</span>
+        <h2 class="section-title" id="pillars-heading">省力不是少看風景，而是用對交通與時間節奏</h2>
+        <p class="section-sub">從臺灣直飛布拉格進、維也納直飛回，二十天裡把最耗損膝蓋與腰部的環節逐一替換成優雅方案。</p>
+      </div>
+      <div class="card-grid">
+        <article class="panel-card">
+          <span class="badge-emerald">原則一 · 定點放射</span>
+          <h3>住進老城靜巷與平坦區，七天不搬行李</h3>
+          <p class="prose">布拉格避開最喧囂的廣場核心卻步行可達；維也納鎖定第一區內城平坦街區；布達佩斯必住平坦的佩斯區，完全免去推行李爬布達丘陵的折騰。</p>
+        </article>
+        <article class="panel-card">
+          <span class="badge-emerald">原則二 · 借力攻頂</span>
+          <h3>電車、纜車、電梯與遊船優先於硬爬</h3>
+          <p class="prose">22 號電車直達布拉格城堡正門、庫倫洛夫由最頂端花園往下散步、聖德望北塔搭電梯免爬 343 階、熊布朗宮搭全園小火車、多瑙河甲板坐著看古城。</p>
+        </article>
+        <article class="panel-card">
+          <span class="badge-terracotta">原則三 · 體力回補</span>
+          <h3>預留午睡、溫泉與「留白日」消化感動</h3>
+          <p class="prose">早起避開人潮後中午回房補眠，大城鎮一日遊前後穿插市區漫步與泡湯（塞切尼溫泉），並在維也納第 7 天不設鬧鐘，讓旅行真正像在當地生活。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ROUTE ATLAS & TRANSIT DURATION CHART -->
+    <section id="route-atlas" class="narrative-section tonal-band reveal-section" aria-labelledby="atlas-heading">
+      <div class="section-header">
+        <span class="section-kicker">空間與移動時間 · GEOGRAPHY &amp; TRANSIT LOGIC</span>
+        <h2 class="section-title" id="atlas-heading">為什麼先去庫特納霍拉、以瓦豪河谷取代哈修塔特？</h2>
+        <p class="section-sub">點擊地圖上的基地城市或近郊節點，查看移動工具、真實車程與省力原因；右側圖表對照各段單程移動成本。</p>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-frame">
+          <div class="map-controls" role="group" aria-label="路線焦點篩選">
+            <button type="button" class="filter-pill is-active" onclick="setMapFocus('all', this)">全景動線（捷奧匈）</button>
+            <button type="button" class="filter-pill" onclick="setMapFocus('cz', this)">捷克段（布拉格放射）</button>
+            <button type="button" class="filter-pill" onclick="setMapFocus('at', this)">奧地利段（維也納＋瓦豪）</button>
+            <button type="button" class="filter-pill" onclick="setMapFocus('hu', this)">匈牙利段（布達佩斯）</button>
+          </div>
+          <div id="route-map-wrap">
+            <svg id="route-map-svg" role="img" aria-label="中歐二十天布拉格、維也納、布達佩斯與近郊小鎮向量路線圖"></svg>
+          </div>
+          <div class="map-attribution">
+            <span>邊界資料：Natural Earth（公有領域向量圖資）</span>
+            <span id="map-leg-summary">主幹路線：布拉格 → 維也納（約 4 小時）→ 布達佩斯 → 維也納機場（約 2.75 小時）</span>
+          </div>
+        </div>
+
+        <aside class="route-detail-panel" aria-live="polite">
+          <div>
+            <span class="badge-terracotta" id="stop-badge">主基地 · Days 1–7</span>
+            <h3 id="stop-title" style="font-family:var(--font-headline); font-size:1.6rem; margin:var(--space-sm) 0;">布拉格 Prague</h3>
+            <p id="stop-desc" class="prose" style="color:var(--on-surface-variant);">
+              臺灣直飛進中歐的首站。前 7 天不換飯店，從機場搭乘 Bolt 或 Uber 約 30 分鐘進市區（約 NT$600–850），免搬行李上下地鐵；並以 50–70 分鐘車程的庫特納霍拉建立搭火車信心，再迎戰 3 小時直達巴士的庫倫洛夫。
+            </p>
+          </div>
+
+          <div style="border-top:var(--warm-hairline); padding-top:var(--space-md);">
+            <div style="font-size:var(--label-size); font-weight:700; color:var(--secondary); margin-bottom:var(--space-xs);">點選站點切換詳情</div>
+            <div class="route-stop-list" id="route-stop-buttons"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="chart-panel">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md); align-items:baseline;">
+          <div>
+            <h3 style="font-family:var(--font-headline); margin:0; font-size:var(--subhead-size);">移動時間實測對照（分鐘）</h3>
+            <p style="margin:0; font-size:0.875rem; color:var(--on-surface-variant);">依據行程規劃：優先選擇單程 40–60 分鐘近郊與 2.5–4 小時跨城鐵路，避開單日來回 480 分鐘的長途拉車。</p>
+          </div>
+          <span class="badge-emerald">實測分鐘數 · 來源資料</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="transit-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT I: PRAGUE -->
+    <section id="city-prague" class="city-chapter reveal-section" aria-labelledby="prague-heading">
+      <div class="city-header-bar">
+        <div>
+          <span class="section-kicker">第一幕 · DAYS 1–7 · 捷克共和國</span>
+          <h2 class="section-title" id="prague-heading">布拉格與波希米亞：從平緩舊城到由上往下逛童話小鎮</h2>
+        </div>
+        <div class="city-meta-strip">
+          <span class="badge-emerald">65 歲以上持護照免費搭車</span>
+          <span class="badge-terracotta">50–64 歲建議 PID 72 小時票 × 2</span>
+        </div>
+      </div>
+      <p class="prose">
+        抵達後切忌立刻暴走。Day 1 先熟悉飯店周邊超市與藥妝，Day 2 在平坦石板路的舊城區建立步行信心，Day 3 用班次密集的直達火車挑戰庫特納霍拉當暖身，Day 4 早起獨占查理大橋並午睡補血，Day 5 搭 RegioJet 巴士從最高點花園往下散步遊庫倫洛夫，Day 6 靠 22 號電車直接攻頂布拉格城堡。
+      </p>
+      <div class="day-ribbon" id="ribbon-prague" role="tablist" aria-label="布拉格七天行程"></div>
+      <div class="day-spotlight" id="spotlight-prague" aria-live="polite"></div>
+    </section>
+
+    <!-- ACT II: VIENNA -->
+    <section id="city-vienna" class="city-chapter reveal-section" aria-labelledby="vienna-heading">
+      <div class="city-header-bar">
+        <div>
+          <span class="section-kicker">第二幕 · DAYS 8–14 · 奧地利</span>
+          <h2 class="section-title" id="vienna-heading">維也納與瓦豪河谷：路面電車視角、宮殿預約與留白藝術</h2>
+        </div>
+        <div class="city-meta-strip">
+          <span class="badge-emerald">7 日交通票約 25 €</span>
+          <span class="badge-terracotta">電車為主・地鐵為輔</span>
+        </div>
+      </div>
+      <p class="prose">
+        從布拉格搭乘 ÖBB 或 RegioJet 火車約 4 小時無縫進駐維也納第一區。維也納地鐵站大、尋找電梯路途較長，熟齡首選在街道邊跨一步就能上車的 1 號、2 號路面電車。用 1 小時車程、77 歐元一票到底的瓦豪河谷火車＋遊船取代來回 8 小時的哈修塔特，最後留出完全不設鬧鐘的 Day 14 消化整週感動。
+      </p>
+      <div class="day-ribbon" id="ribbon-vienna" role="tablist" aria-label="維也納七天行程"></div>
+      <div class="day-spotlight" id="spotlight-vienna" aria-live="polite"></div>
+    </section>
+
+    <!-- ACT III: BUDAPEST -->
+    <section id="city-budapest" class="city-chapter reveal-section" aria-labelledby="budapest-heading">
+      <div class="city-header-bar">
+        <div>
+          <span class="section-kicker">第三幕 · DAYS 15–20 · 匈牙利</span>
+          <h2 class="section-title" id="budapest-heading">布達佩斯與多瑙河：泡湯回血、市場漫遊與馬卡龍藝術小鎮</h2>
+        </div>
+        <div class="city-meta-strip">
+          <span class="badge-emerald">BudapestGO 手機多日券</span>
+          <span class="badge-terracotta">必住平坦佩斯區</span>
+        </div>
+      </div>
+      <p class="prose">
+        搭乘 Railjet 抵達多瑙河明珠後，下榻平坦繁華的佩斯區，免去扛行李爬布達丘陵。布達區利用世界第二古老的城堡山纜車上山，夜晚則坐進多瑙河遊船晚餐免吹風賞國會大廈點燈；第 4 天搭百年復古 M1 黃線泡塞切尼溫泉舒緩關節，第 5 天逛乾燥寬敞的中央市場，第 6 天搭綠色 H5 郊區鐵路 40 分鐘輕鬆漫步聖安德烈。
+      </p>
+      <div class="day-ribbon" id="ribbon-budapest" role="tablist" aria-label="布達佩斯六天行程"></div>
+      <div class="day-spotlight" id="spotlight-budapest" aria-live="polite"></div>
+    </section>
+
+    <!-- FULL 20-DAY COMPACT OVERVIEW -->
+    <section class="narrative-section reveal-section" aria-labelledby="overview-heading">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-md);">
+        <div>
+          <span class="section-kicker">全覽索引 · 20-DAY AT A GLANCE</span>
+          <h2 class="section-title" id="overview-heading" style="font-size:var(--subhead-size);">二十天行程節奏總表（可展開對照）</h2>
+        </div>
+        <button type="button" class="btn-secondary" id="toggle-table-btn" onclick="toggleOverviewTable()" aria-expanded="false">
+          展開 20 天完整對照表
+        </button>
+      </div>
+      <div id="overview-table-wrap" style="display:none;">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>天數</th>
+                <th>城市 / 據點</th>
+                <th>節奏定位</th>
+                <th>核心動線與省力安排</th>
+                <th>餐飲 / 門票重點</th>
+              </tr>
+            </thead>
+            <tbody id="overview-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOMMODATION MATRIX -->
+    <section id="hotel-matrix" class="narrative-section tonal-band reveal-section" aria-labelledby="hotel-heading">
+      <div class="section-header">
+        <span class="section-kicker">選址決定體力 · BASE ACCOMMODATION</span>
+        <h2 class="section-title" id="hotel-heading">三城九間推薦住宿：隔音、早餐、超商與零爬坡</h2>
+        <p class="section-sub">依城市與預算篩選。所有名單皆符合「鄰近核心景點卻避開最吵夜生活」與「交通平緩好推行李」原則。</p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="住宿篩選條件">
+        <button type="button" class="filter-pill is-active" onclick="filterHotels('city', 'all', this)">全部城市</button>
+        <button type="button" class="filter-pill" onclick="filterHotels('city', 'prague', this)">布拉格</button>
+        <button type="button" class="filter-pill" onclick="filterHotels('city', 'vienna', this)">維也納</button>
+        <button type="button" class="filter-pill" onclick="filterHotels('city', 'budapest', this)">布達佩斯</button>
+        <span style="color:var(--outline); padding-inline:var(--space-xs);">|</span>
+        <button type="button" class="filter-pill is-active" onclick="filterHotels('tier', 'all', this)">全部預算</button>
+        <button type="button" class="filter-pill" onclick="filterHotels('tier', 'luxury', this)">奢華靜謐</button>
+        <button type="button" class="filter-pill" onclick="filterHotels('tier', 'mid', this)">溫馨質感</button>
+        <button type="button" class="filter-pill" onclick="filterHotels('tier', 'value', this)">高CP值機能</button>
+      </div>
+
+      <div class="card-grid" id="hotel-grid"></div>
+    </section>
+
+    <!-- HUNGARY MAV RAIL & BUDAPEST FIELD MANUAL -->
+    <section id="mav-manual" class="narrative-section reveal-section" aria-labelledby="mav-heading">
+      <div class="section-header">
+        <span class="section-kicker">跨國火車與在地實戰 · MÁV RAIL &amp; BUDAPEST GUIDE</span>
+        <h2 class="section-title" id="mav-heading">匈牙利 MÁV 國鐵訂票省錢訣竅與布達佩斯行前百科</h2>
+        <p class="section-sub">整合 2026 年匈牙利國鐵 MÁV-START 實測流程與在地生活禮儀：同一班布達佩斯⇄維也納列車，從 MÁV 官網訂常比奧地利國鐵 ÖBB 更省。</p>
+      </div>
+
+      <div class="step-grid">
+        <article class="step-arch">
+          <div class="step-num">01</div>
+          <h3>先調匈牙利時區再註冊</h3>
+          <p class="prose" style="font-size:0.92rem; color:var(--on-surface-variant);">
+            建議先將電腦時區調為匈牙利避免跨日誤差。進入 MÁV-START 英文介面點 TICKET PURCHASE 完成 Email 註冊，可預訂 90 天內車票。
+          </p>
+        </article>
+        <article class="step-arch">
+          <div class="step-num">02</div>
+          <h3>填入生日與車次詳情</h3>
+          <p class="prose" style="font-size:0.92rem; color:var(--on-surface-variant);">
+            搜尋 Budapest-Keleti 到 Wien Hbf 等跨國路線時，務必輸入乘客生日才能進入選票價；點橘色箭頭展開服務說明並留意是否需強制劃位。
+          </p>
+        </article>
+        <article class="step-arch">
+          <div class="step-num">03</div>
+          <h3>雙軌取票免現場排隊</h3>
+          <p class="prose" style="font-size:0.92rem; color:var(--on-surface-variant);">
+            官網購票可直接下載 E-Train Ticket PDF（手機出示或 A4 列印 QR Code），或以同一帳號登入 MÁV App 同步讀取條碼驗票。
+          </p>
+        </article>
+        <article class="step-arch">
+          <div class="step-num">04</div>
+          <h3>選對東站 Keleti 有電梯</h3>
+          <p class="prose" style="font-size:0.92rem; color:var(--on-surface-variant);">
+            若持有 Reference Number 需換實體票，可至東站（Keleti）或西站（Nyugati）橘色機台輸入取票；往返維也納多由東站發車，轉乘地鐵 M2/M4 設有電梯最省力。
+          </p>
+        </article>
+      </div>
+
+      <div class="card-grid">
+        <article class="panel-card">
+          <span class="badge-emerald">布達 vs 佩斯空間與文化</span>
+          <h3>左歷史山丘・右平坦現代新城</h3>
+          <p class="prose" style="font-size:0.95rem;">
+            多瑙河將城市一分為二：左岸<strong>布達區</strong>保留布達皇宮、漁人堡與馬加什教堂；右岸<strong>佩斯區</strong>地勢平坦，集結國會大廈、聖伊什特萬聖殿與餐酒館。全市擁有 86 座劇院與 2 座歌劇院，2 月匈牙利電影節、4 月國際話劇節與 8 月 Sziget 音樂島節輪番登場。
+          </p>
+        </article>
+        <article class="panel-card">
+          <span class="badge-terracotta">小費禮儀與結帳提醒</span>
+          <h3>10–15% 原則與帳單細看</h3>
+          <p class="prose" style="font-size:0.95rem;">
+            具規模餐廳多有小費文化：如紐約咖啡館（New York Café）等餐廳會在帳單直接計入 <strong>10% 服務費</strong>，結帳前先看清楚免重複給付；若帳單列示 10% / 15% 選項，刷卡可請服務生算整數，現金可直接留零錢於桌面。
+          </p>
+        </article>
+        <article class="panel-card">
+          <span class="badge-emerald">證件、插頭、時差與穿搭</span>
+          <h3>依日本乾燥氣溫打包即可</h3>
+          <p class="prose" style="font-size:0.95rem;">
+            持中華民國護照於申根區 90 天內免簽。電壓為 <strong>220V / 50Hz</strong> 歐規雙圓腳插頭。時差夏天（3/30–10/26）比臺灣慢 6 小時、冬天（10/27–3/29）慢 7 小時。氣候乾爽不黏膩但河畔夜涼，可比照赴日本同氣溫帶洋蔥式防風衣。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CONFIGURATOR & PERSISTENT CHECKLIST -->
+    <section id="personal-planner" class="narrative-section tonal-band reveal-section" aria-labelledby="planner-heading">
+      <div class="section-header">
+        <span class="section-kicker">專屬行前配置 · INTERACTIVE PLANNER &amp; CHECKLIST</span>
+        <h2 class="section-title" id="planner-heading">打造你的中歐省力通行證組合與預約備忘錄</h2>
+        <p class="section-sub">調整年齡層、飯店等級與跨國購票偏好，即時產出建議票券；右側行前預約清單會自動保存你的勾選與新增項目。</p>
+      </div>
+
+      <div class="planner-grid">
+        <div class="panel-card">
+          <h3>步驟一：旅伴與交通偏好設定</h3>
+          <div class="form-field">
+            <label class="form-label" for="pref-age">同行者年齡與優惠資格</label>
+            <select id="pref-age" class="form-select" onchange="updatePlannerConfig()">
+              <option value="65plus">65 歲以上（適用布拉格交通免費）</option>
+              <option value="50to64">50–64 歲熟齡（標準多日通票最佳化）</option>
+              <option value="mixed">跨代同行（兼顧長輩免費與成人通票）</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="pref-hotel">三城住宿預算傾向</label>
+            <select id="pref-hotel" class="form-select" onchange="updatePlannerConfig()">
+              <option value="mid">溫馨質感（重視豐盛早餐與在地服務）</option>
+              <option value="luxury">奢華靜謐（極致隔音、SPA 泳池或景觀）</option>
+              <option value="value">高 CP 值機能（近車站與樓下大超市）</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="pref-rail">維也納 ⇄ 布達佩斯火車購票通路</label>
+            <select id="pref-rail" class="form-select" onchange="updatePlannerConfig()">
+              <option value="mav">MÁV 匈牙利國鐵（比價首選，PDF / App QR Code）</option>
+              <option value="obb">ÖBB 奧地利國鐵（同班 Railjet，介面前後串接）</option>
+              <option value="regio">RegioJet（商務艙選位與布拉格段同步規劃）</option>
+            </select>
+          </div>
+
+          <div id="planner-recommendation" style="background:var(--primary-container); border:1px solid var(--featured-border); border-radius:var(--rounded); padding:var(--space-md); margin-top:var(--space-sm);"></div>
+        </div>
+
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h3 style="margin:0;">步驟二：必搶預約與省力行前清單</h3>
+            <span class="badge-emerald" id="checklist-counter">已完成 0 / 8</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="checklist-progress"></div>
+          </div>
+
+          <div class="inline-add-row">
+            <div class="form-field">
+              <label class="form-label" for="new-task-input">新增自訂備忘項目</label>
+              <input type="text" id="new-task-input" class="form-input" placeholder="例如：列印保險單或準備歐規轉接頭">
+            </div>
+            <button type="button" class="btn-primary" onclick="addChecklistItem()">加入清單</button>
+          </div>
+          <div class="inline-status" id="checklist-status" role="status"></div>
+
+          <div id="checklist-container"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-md); padding-top:var(--space-md); border-top:var(--warm-hairline);">
+            <button type="button" class="btn-secondary" onclick="exportItinerarySummary()">匯出純文字行前摘要</button>
+            <button type="button" class="btn-secondary" id="reset-btn" onclick="handleResetChecklist(this)">重設為預設清單</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <strong>資料來源整理</strong>
+      <span>1. 「50+歐洲不崩潰旅行｜中歐20天這樣走真的超省力（布拉格、維也納、布達佩斯）」— 我的任意門 Jane Travel 頻道逐字稿（20 日行程結構、三城住宿推薦、省力交通策略與餐廳參考）。</span>
+      <span>2. 「2026 匈牙利 MÁV 國鐵訂票、取票教學」與「2026 匈牙利布達佩斯自由行深度攻略」— MonkeyWalker（MÁV-START 購票流程、Keleti / Nyugati 車站電梯資訊、布達與佩斯地理、小費與實用須知）。</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const ROUTE_STOPS = [
+      {
+        id: `prague`,
+        group: `cz`,
+        name: `布拉格 Prague`,
+        badge: `主基地一 · Days 1–7`,
+        lat: 50.0755,
+        lon: 14.4378,
+        mins: null,
+        desc: `臺灣直飛進中歐的首站，連續七晚不換飯店。機場搭 Bolt/Uber 約 30 分鐘進市區（約 NT$600–850），65 歲以上持護照免費搭市區電車與地鐵，22 號電車直上布拉格城堡免爬坡。`
+      },
+      {
+        id: `kutna`,
+        group: `cz`,
+        name: `庫特納霍拉 Kutná Hora`,
+        badge: `暖身放射 · Day 3`,
+        lat: 49.9484,
+        lon: 15.2682,
+        mins: 60,
+        desc: `距布拉格火車僅 50–70 分鐘、直達班次多。先用這座難度最低的世界遺產小鎮練習看捷克火車看板，人骨教堂後搭 802 公車或黃色小巴前往聖芭芭拉教堂，省去兩公里起伏坡道。`
+      },
+      {
+        id: `ck`,
+        group: `cz`,
+        name: `庫倫洛夫 Český Krumlov`,
+        badge: `童話一日遊 · Day 5`,
+        lat: 48.8127,
+        lon: 14.3175,
+        mins: 180,
+        desc: `切勿搭須轉乘的火車，務必搭 RegioJet 巴士約 3 小時直達。秘訣是於最頂端城堡花園下車，一路「由上往下」經斗篷橋散步回小鎮，全程不爬坡。`
+      },
+      {
+        id: `vienna`,
+        group: `at`,
+        name: `維也納 Vienna`,
+        badge: `主基地二 · Days 8–14`,
+        lat: 48.2082,
+        lon: 16.3738,
+        mins: 240,
+        desc: `由布拉格搭 ÖBB 或 RegioJet 火車約 4 小時直達。下榻平坦的第一區內城，購買約 25 歐元七日票，以 1、2 號路面電車代步，聖德望北塔搭電梯、熊布朗宮搭全園小火車。`
+      },
+      {
+        id: `wachau`,
+        group: `at`,
+        name: `瓦豪河谷 Wachau`,
+        badge: `近郊慢旅 · Day 12`,
+        lat: 48.2279,
+        lon: 15.3319,
+        mins: 60,
+        desc: `捨棄來回 8 小時且人擠人的哈修塔特，改選距維也納僅 1 小時車程的瓦豪河谷。ÖBB 77 歐元套票一次包含梅爾克火車、梅爾克修道院、1.5 小時多瑙河遊船與克雷姆斯回程。`
+      },
+      {
+        id: `budapest`,
+        group: `hu`,
+        name: `布達佩斯 Budapest`,
+        badge: `主基地三 · Days 15–20`,
+        lat: 47.4979,
+        lon: 19.0402,
+        mins: 150,
+        desc: `由維也納搭 Railjet 約 2.5 小時抵達東站（Keleti，轉地鐵 M2/M4 有電梯）。連續六晚住平坦佩斯區，布達山靠城堡山纜車上山，夜晚搭遊船坐著吃晚餐看國會大廈點燈，返程回維也納機場僅約 2 小時 45 分。`
+      },
+      {
+        id: `szentendre`,
+        group: `hu`,
+        name: `聖安德烈 Szentendre`,
+        badge: `藝術小鎮 · Day 20`,
+        lat: 47.6694,
+        lon: 19.0756,
+        mins: 40,
+        desc: `免訂長途車，直接搭綠色郊區鐵路 H5 線約 40 分鐘即達。滿街馬卡龍色小屋充滿南歐風情，也是經典 MV 取景地，輕裝帶水壺就能悠閒漫步。`
+      }
+    ];
+
+    const CITY_DAYS = {
+      prague: [
+        {
+          day: `D1`,
+          short: `抵達安頓`,
+          rhythm: `適應與熟悉`,
+          title: `Day 1 · 機場專車進駐基地，伏爾塔瓦河看夕陽`,
+          body: `長途飛行後不強求排景點。從布拉格機場叫 Bolt 或 Uber 直達飯店約 30 分鐘（台幣 600–850 元），免去拖箱上下地鐵。辦理入住後只做兩件事：認出最近的超市、藥妝店與電車站，傍晚在伏爾塔瓦河畔散步調時差。`,
+          hack: `若為 65 歲以上旅伴，接下來七天在布拉格搭電車、地鐵完全免費，護照隨身備查即可；50–64 歲建議用 PID App 直接購買兩張 72 小時票。`,
+          food: `晚餐選擇道地捷克家常菜館，搭配爽口生啤酒慶祝啟程。`
+        },
+        {
+          day: `D2`,
+          short: `舊城平路`,
+          rhythm: `零坡度漫步`,
+          title: `Day 2 · 天文鐘卡位、火藥塔與世界最美咖啡館`,
+          body: `舊城區雖為石板路但地勢極為平坦。整點前 10 分鐘抵達舊城廣場卡位欣賞天文鐘 12 使徒轉動，拍完照坐在長椅看教堂。再沿巷弄步行不到 10 分鐘看一黑一白的火藥塔與市民會館。`,
+          hack: `全程平坦零陡坡，對膝蓋零負擔；走累了直接進駐室內充電，不用硬走一整天。`,
+          food: `午後至帝國咖啡館（Café Imperial）欣賞滿牆馬賽克磁磚，推薦軟嫩易入口的「紅酒燉牛頰肉」，對長輩牙口極友善。`
+        },
+        {
+          day: `D3`,
+          short: `庫特納霍拉`,
+          rhythm: `信心建立日`,
+          title: `Day 3 · 60 分鐘直達小鎮暖身：人骨教堂與聖芭芭拉`,
+          body: `在挑戰車程較長的庫倫洛夫前，先搭 50–70 分鐘直達火車前往世界遺產庫特納霍拉，練習看捷克火車看板。先參觀莊嚴藝術感十足的人骨教堂，再前往造型如帳篷般魔幻的聖芭芭拉教堂，在平坦景觀台拍全鎮全景，下午三四點從容回布拉格。`,
+          hack: `人骨教堂與市中心相距約 2 公里且有坡度起伏，務必回車站門口搭 802 公車或黃色觀光小巴接駁，把體力留給最精華景點。`,
+          food: `午餐必訪中世紀風情的 Dačický 餐廳，點份量十足的波希米亞烤肉拼盤（酸菜、烤肉、麵團子），預算約台幣 650 元。`
+        },
+        {
+          day: `D4`,
+          short: `查理大橋`,
+          rhythm: `體力回補日`,
+          title: `Day 4 · 晨霧獨占查理大橋、午後回房午睡與遊船`,
+          body: `為明日的庫倫洛夫儲備體力！早上 6–7 點獨占沒有攤販、只有薄霧與聖者雕像的查理大橋，中午回飯店睡午覺補眠。下午搭伏爾塔瓦河遊船從甲板吹風仰望紅屋頂與橋拱，下船後漫步幽靜的小城區。`,
+          hack: `早起＋午睡＋坐船是七天不崩潰的黃金公式，用「坐著移動」取代午後暴曬步行。`,
+          food: `在小城區品嚐被譽為布拉格第一的 Angelato 冰淇淋，推薦兩球約台幣 150 元（必試濃郁開心果口味）。`
+        },
+        {
+          day: `D5`,
+          short: `庫倫洛夫`,
+          rhythm: `由高往下走`,
+          title: `Day 5 · 搭 RegioJet 巴士直達，從花園一路下坡賞夢幻紅屋頂`,
+          body: `S 型伏爾塔瓦河環抱的中世紀童話鎮自 18 世紀幾乎未變，但滿地古石板路若由山下往城堡爬會相當傷膝蓋。從高處出發可順勢看護城河守護熊、穿過三層石拱的斗篷橋，橋上窗框正是絕佳天然畫框。`,
+          hack: `切勿搭需轉車的火車！唯一推薦搭 RegioJet 巴士 3 小時直達，並於最高處「城堡花園」下車，一路往下散步完全不用爬坡。`,
+          food: `午餐預約舊監獄改建的洞穴餐廳（現烤豬腳與香腸），連淡季都一位難求，務必提前訂位。`
+        },
+        {
+          day: `D6`,
+          short: `城堡攻頂`,
+          rhythm: `電車省半小時`,
+          title: `Day 6 · 22 號電車直達布拉格城堡，看慕夏花窗與黃金小巷`,
+          body: `全世界最大古堡群階梯上百階，千萬別從查理大橋硬爬。進聖維特大教堂後直走左側，欣賞捷克國寶畫家慕夏設計的飽和色彩花窗玻璃，接著穿過卡夫卡曾寫作的黃金小巷，飽餐後再沿視野絕佳的斜坡緩步下山賞夕陽。`,
+          hack: `記住黃金號碼「22 號電車」，15 分鐘直達城堡正門站，直接省下至少 30 分鐘奪命爬坡路；下山才用走的，風景最美。`,
+          food: `城堡出口旁的 Kuchyň（廚房）餐廳坐擁無死角紅屋頂景觀，一份捷克燉牛肉配白酒約台幣 900 元。`
+        },
+        {
+          day: `D7`,
+          short: `跨國移動`,
+          rhythm: `4 小時火車`,
+          title: `Day 7 · 悠閒早餐後搭火車前往維也納`,
+          body: `上午在飯店輕鬆用完早餐、整理隨身小物後前往火車站。建議提前於 ÖBB 奧地利國鐵或 RegioJet 官網購買點對點單程票並選好靠窗座位，約 4 小時車程即可從波希米亞童話無縫接軌音樂之都。`,
+          hack: `早買早劃位可確保同行者坐在一起，車程中剛好整理布拉格照片並閉目養神。`,
+          food: `車站或列車上備妥輕食與水果，傍晚即可在維也納展開新篇章。`
+        }
+      ],
+      vienna: [
+        {
+          day: `D8`,
+          short: `電車環城`,
+          rhythm: `先與城市連線`,
+          title: `Day 8 · 買七日券搭 1 / 2 號路面電車環繞環城大道`,
+          body: `入住第一區或博物館區旁飯店後，先熟悉超商位置並於車站購買約 25 歐元的「維也納七日交通票」（含區內電車、地鐵、巴士無限搭乘）。不急著進場館，直接跳上 1 號或 2 號路面電車繞環城大道一圈，隔窗認識歌劇院、國會與市政廳。`,
+          hack: `維也納地鐵大站轉乘通道長，熟齡首推「路面電車為主、地鐵為輔」，站牌就在路邊，跨一步就能上車。`,
+          food: `晚餐提前預約百年名店 Figlmüller，品嚐比臉還大的傳奇酥炸豬排。`
+        },
+        {
+          day: `D9`,
+          short: `老城心臟`,
+          rhythm: `電梯取代343階`,
+          title: `Day 9 · 聖德望主教座堂、格拉本大街與中央咖啡館`,
+          body: `造訪莫札特舉行婚禮、屋頂拼出雙頭鷹徽的聖德望主教座堂，隨後沿平坦典雅的格拉本大街經過黑死病紀念柱與皇家老店，走累了立刻進百年中央咖啡館（Café Central），坐在挑高拱頂下感受維也納文學沙龍氛圍。`,
+          hack: `切勿挑戰南塔 343 階窄陡旋轉樓梯！改去「北塔搭電梯」，幾十秒直達普梅林大鐘旁俯瞰天際線，完全保護膝蓋。`,
+          food: `在中央咖啡館點份傳統甜點「皇帝煎餅」（Kaiserschmarrn）配莓果醬，份量大建議兩人分食。`
+        },
+        {
+          day: `D10`,
+          short: `熊布朗宮`,
+          rhythm: `小火車登凱旋門`,
+          title: `Day 10 · 預約進美泉宮 Grand Tour，搭黃色全園小火車`,
+          body: `搭乘地鐵 U4 或 10 / 60 號電車（最省力可搭 Uber/Bolt）前往哈布斯堡夏宮。欣賞奢華國事廳、鏡廳與對稱法式花園，再輕鬆上山至曾為皇室早餐室的凱旋門俯瞰皇宮全貌。`,
+          hack: `兩大必備秘訣：1) 官網預購指定時段免現場排隊 1–2 小時；2) 善用園區黃色全景小火車直達山頂凱旋門，宮殿內參觀約 1 小時無座位，結束後務必坐下喝杯咖啡。`,
+          food: `晚餐前往第一區老字號 Plachutta Wollzeile，必點招牌清燉牛肉（Tafelspitz）配蘋果泥與辣根醬，清爽不膩最適合熟齡胃口。`
+        },
+        {
+          day: `D11`,
+          short: `霍夫堡冬宮`,
+          rhythm: `精華三部曲`,
+          title: `Day 11 · 鎖定茜茜公主博物館與世界最美國家圖書館`,
+          body: `冬宮位於市中心最核心（地鐵 U3 至 Herrengasse 站步行 5 分鐘，或電車 1 / 2 / 71 號至 Burgring）。館區極大，建議鎖定茜茜公主博物館、銀器收藏館與皇家寓所三部曲（約 1.5–2 小時），銀器館可快看，把體力留給故事性強的茜茜館。`,
+          hack: `館內有無障礙設施與電梯；逛完若仍有餘裕，可順訪距離極短、純視覺震撼的奧地利國家圖書館（20 萬冊古籍與巴洛克穹頂）。`,
+          food: `推薦市立公園內的 Meierei im Stadtpark，整面落地窗對著綠地與小河，在宮殿行程後格外療癒。`
+        },
+        {
+          day: `D12`,
+          short: `瓦豪河谷`,
+          rhythm: `77€一票到底`,
+          title: `Day 12 · 捨棄哈修塔特！梅爾克修道院＋多瑙河遊船微醺日`,
+          body: `哈修塔特來回車程高達 8 小時且極為擁擠；瓦豪河谷離維也納僅 1 小時，擁有世界遺產葡萄園與最溫柔的多瑙河段。早上火車至梅爾克看金色修道院圖書館與旋轉樓梯，中午登船順流 1.5 小時赴曾囚禁獅心王理查的藍白小鎮杜倫斯坦，最後由克雷姆斯搭快車回維也納。`,
+          hack: `購買奧地利國鐵 ÖBB「瓦豪河谷套票」（約 77 歐元），火車、遊船、修道院門票一票到底且比單買更省。`,
+          food: `遊船甲板配一杯當地白葡萄酒，在杜倫斯坦記得帶罐道地「手工杏桃果醬」當伴手禮。`
+        },
+        {
+          day: `D13`,
+          short: `藝術與歌劇`,
+          rhythm: `午睡一小時`,
+          title: `Day 13 · 早訪美景宮看克林姆《吻》，晚赴國家歌劇院`,
+          body: `美景宮分上宮與下宮，行程精簡只參觀「上宮」，親眼感受奧地利國寶克林姆真跡《吻》的金箔震撼。晚上重頭戲造訪維也納國家歌劇院享受頂級樂章（若不習慣 3–4 小時全劇，亦可預約 40 分鐘中文導覽）。`,
+          hack: `歌劇院從入場到謝幕長達 3–4 小時，中午用餐後務必「回飯店午睡一小時」，讓晚上精神飽滿。`,
+          food: `歌劇院正後方的薩赫飯店 Rote Bar 擁有紅絲絨裝潢、水晶燈與鋼琴伴奏，堪稱最浪漫晚宴選擇。`
+        },
+        {
+          day: `D14`,
+          short: `不設鬧鐘`,
+          rhythm: `留白消化日`,
+          title: `Day 14 · 沒有清單的優雅留白，重返最愛的角落`,
+          body: `前六天看盡皇宮輝煌與酒香，這一天刻意不排行程表、不設鬧鐘。建議回到這週最喜歡的一家咖啡館再坐一會，或在巷弄手工小店挑份紀念品，為翌日上午搭 Railjet 赴布達佩斯養足元氣。`,
+          hack: `留白日讓熟齡自由行不致資訊過載，也能當作前幾日若遇雨天時的彈性替補緩衝日。`,
+          food: `在街角選一間順眼的奧地利小酒館，用輕鬆晚餐告別維也納。`
+        }
+      ],
+      budapest: [
+        {
+          day: `D15`,
+          short: `進駐佩斯`,
+          rhythm: `六天不打包`,
+          title: `Day 15 · Railjet 直達布達佩斯，下榻平坦佩斯區`,
+          body: `搭 Railjet 約 2.5 小時抵達布達佩斯東站（Keleti，可搭有電梯的 M2/M4 地鐵線）。行前先下載官方 BudapestGO App 購買多日交通券，上車掃碼即可。入住佩斯區安頓後在附近輕散步，接著六天都不再打包行李。`,
+          hack: `布達佩斯分平坦的「佩斯」與丘陵地形的「布達」，選對佩斯區住宿就能少推許多上坡路。`,
+          food: `晚餐找間暖心小酒館，喝一碗熱騰騰的道地匈牙利牛肉湯（Goulash）。`
+        },
+        {
+          day: `D16`,
+          short: `國會大廈`,
+          rhythm: `預約專屬通道`,
+          title: `Day 16 · 匈牙利國會大廈導覽與紐約咖啡館皇家下午茶`,
+          body: `上午造訪多瑙河畔最耀眼的哥德式地標匈牙利國會大廈，欣賞金碧輝煌的圓頂大廳與皇冠珠寶。走累了下午轉往被譽為世界最美咖啡館的 New York Café，在壁畫、金箔與現場古典樂中優雅歇腳。`,
+          hack: `國會大廈內部導覽極熱門且現場排隊易向隅又耗體力，出發前務必先上官網預約好中文或英文時段，憑預約直接由專屬通道進場。`,
+          food: `New York Café 帳單通常已直接計入 10% 服務費，結帳時留意明細免重複給小費。`
+        },
+        {
+          day: `D17`,
+          short: `布達纜車`,
+          rhythm: `纜車＋遊船`,
+          title: `Day 17 · 跨過鏈橋搭城堡山纜車，夜晚遊船看點燈國會`,
+          body: `跨越美麗的塞切尼鏈橋來到古樸安靜的布達區。上山後從童話般的漁人堡石拱門遠眺對岸國會大廈，並漫步於馬賽克屋頂的馬加什教堂周邊（此處廣場相對平坦）。重頭戲是晚上的多瑙河晚餐遊船！`,
+          hack: `別自己爬城堡山！花幾歐元搭世界第二古老的「城堡山纜車」直達山頂，還能一路鳥瞰多瑙河；夜間遊船在室內用餐免吹風，坐著看完世界級夜景。`,
+          food: `於多瑙河遊船邊聽導覽邊享用精緻匈牙利料理。`
+        },
+        {
+          day: `D18`,
+          short: `百年溫泉`,
+          rhythm: `休養生息日`,
+          title: `Day 18 · 搭百年地鐵 M1 線，泡塞切尼溫泉舒緩肌肉關節`,
+          body: `連續三天看壯麗建築後，今天專門用來洗去疲勞。不搭現代地鐵，改搭超過百年歷史、車廂小巧復古的世界遺產黃色 M1 線直達城市公園，進如皇宮般的塞切尼溫泉浴場泡湯，出浴後在平坦的沃伊達奇城堡湖畔坐看當地人野餐。`,
+          hack: `歐洲溫泉水溫不像日本溫泉那麼燙，體感較接近溫水泳池，但富含礦物質對放鬆肌肉與關節壓力極有幫助。`,
+          food: `城市公園周邊簡餐或咖啡座休憩，享受在地生活步調。`
+        },
+        {
+          day: `D19`,
+          short: `中央市場`,
+          rhythm: `平坦室內動線`,
+          title: `Day 19 · 全歐最美中央市場採買，漫步綠色自由橋`,
+          body: `布達佩斯中央市場（Nagycsarnok）挑高宏偉，室內地板乾燥寬敞、不受風雨影響，對長輩膝蓋極度友善。一樓採買紅椒粉、貴腐酒與伴手禮，二樓品嚐熟食小吃，隨後步行至旁邊優雅的綠色自由橋吹風拍照。`,
+          hack: `今天刻意不安排任何複雜古蹟，只像當地人一樣逛市場、喝咖啡、走走停停，徹底實踐慢旅精髓。`,
+          food: `二樓必試匈牙利國民小吃「炸麵餅 Lángos」（像臺灣炸蔥油餅抹酸奶油與起司），份量極大建議兩人分食一份即可。`
+        },
+        {
+          day: `D20`,
+          short: `聖安德烈返程`,
+          rhythm: `H5 與機場快線`,
+          title: `Day 20 · 40 分鐘到馬卡龍藝術小鎮，再搭 Railjet 赴維也納返臺`,
+          body: `最後一個白晝只帶小包與水壺，搭綠色郊區鐵路 H5 線約 40 分鐘抵達多瑙河畔藝術家小鎮聖安德烈（Szentendre，蔡依林《馬德里不思議》MV 取景地），漫步地中海風情彩色巷弄。返程從布達佩斯東站搭 Railjet 約 2.5 小時抵維也納中央車站，同站轉機場快線 15 分鐘直達維也納機場直飛返臺。`,
+          hack: `因布達佩斯無直飛臺灣班機，此「Railjet 進維也納中央車站＋同站轉機場快線 15 分鐘」是最少搬運、最順暢的歸途接駁。`,
+          food: `聖安德烈巷弄甜點店喝杯最後的中歐咖啡，帶著滿載回憶啟程。`
+        }
+      ]
+    };
+
+    const HOTELS = [
+      {
+        city: `prague`,
+        cityLabel: `布拉格`,
+        tier: `luxury`,
+        tierLabel: `奢華靜謐 · 五星精品`,
+        name: `布拉格大都會飯店`,
+        highlights: `鬧中取靜小巷・極致床墊與隔音・步行快速達舊城`,
+        desc: `雖鄰近舊城廣場卻藏身安靜小巷，遠離觀光區直接喧囂；床墊支撐度與隔音評價極高，專為重視深層睡眠品質的熟齡旅人設計。`
+      },
+      {
+        city: `prague`,
+        cityLabel: `布拉格`,
+        tier: `mid`,
+        tierLabel: `溫馨質感 · 四星服務`,
+        name: `克萊門特飯店`,
+        highlights: `距伏爾塔瓦河幾步之遙・員工友善富溫度・高評價早餐`,
+        desc: `相較大型連鎖飯店更有在地人情味，櫃檯能給出細膩散步建議；豐盛早餐為開啟一整天行程打好底氣，傍晚散步看夕陽極近。`
+      },
+      {
+        city: `prague`,
+        cityLabel: `布拉格`,
+        tier: `value`,
+        tierLabel: `高 CP 值機能 · 三星連鎖`,
+        name: `布拉格一號飯店`,
+        highlights: `樓下大超市與藥妝・步行 5 分鐘至火車站與巴士總站`,
+        desc: `連鎖體系確保衛生與硬體水準穩定。採買飲水與日用品下樓就有，去庫特納霍拉或庫倫洛夫趕早班車可省下大量接駁體力。`
+      },
+      {
+        city: `vienna`,
+        cityLabel: `維也納`,
+        tier: `luxury`,
+        tierLabel: `奢華靜謐 · SPA 水療`,
+        name: `維也納無憂宮飯店`,
+        highlights: `第一區博物館區旁邊界・室內泳池與 SPA 水療・避開人潮`,
+        desc: `位置極佳卻巧妙避開最擁擠購物人潮；飯店配備室內泳池與水療設施，下午逛完宮殿回房做個水療，恢復體力效果極佳。`
+      },
+      {
+        city: `vienna`,
+        cityLabel: `維也納`,
+        tier: `mid`,
+        tierLabel: `溫馨質感 · 精品早餐`,
+        name: `凱撒霍夫飯店`,
+        highlights: `第一區平坦街區・高評價豐盛早餐・細膩典雅服務`,
+        desc: `價格較頂級五星親民，卻同樣具備優雅的維也納古典服務質感；早晨慢慢享用高評價早餐後再搭路面電車出門，節奏最舒適。`
+      },
+      {
+        city: `vienna`,
+        cityLabel: `維也納`,
+        tier: `value`,
+        tierLabel: `高 CP 值機能 · 現代便利`,
+        name: `維也納國家劇院一號飯店`,
+        highlights: `設計現代俐落・緊鄰第一區交通樞紐・疲累隨時回房午睡`,
+        desc: `地理位置優越，無論搭地鐵或路面電車都極方便，特別適合重視「中午能隨時回飯店午睡一小時」的省力派旅人。`
+      },
+      {
+        city: `budapest`,
+        cityLabel: `布達佩斯`,
+        tier: `luxury`,
+        tierLabel: `奢華靜謐 · 五星音樂主題`,
+        name: `Aria Hotel Budapest`,
+        highlights: `音樂主題五星精品・頂樓酒吧直望聖伊什特萬聖殿`,
+        desc: `位於平坦佩斯核心，以音樂流派設計客房，頂樓 High Note 酒吧擁覽聖殿全景，極適合週年紀念或想好好犒賞自己的旅人。`
+      },
+      {
+        city: `budapest`,
+        cityLabel: `布達佩斯`,
+        tier: `mid`,
+        tierLabel: `溫馨質感 · 古蹟精品`,
+        name: `Hotel Moments Budapest`,
+        highlights: `坐落安德拉什大街・優雅古蹟建築・早餐備受好評`,
+        desc: `位處有「布達佩斯香榭大道」之稱的安德拉什大街，建築本身即歷史古蹟，門前便是百年地鐵 M1 線，去溫泉公園極近。`
+      },
+      {
+        city: `budapest`,
+        cityLabel: `布達佩斯`,
+        tier: `value`,
+        tierLabel: `高 CP 值機能 · 河畔兩分鐘`,
+        name: `D8 Hotel`,
+        highlights: `佩斯市中心・步行 2 分鐘抵多瑙河・房間乾淨現代`,
+        desc: `想把更多預算留給遊船晚餐、米其林或百年咖啡館的聰明首選，位置緊鄰鏈橋與市中心商圈，推行李完全平緩。`
+      }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      { id: `chk1`, cat: `美食預約`, text: `提前預約庫倫洛夫「洞穴餐廳」（淡季亦一位難求）`, done: false },
+      { id: `chk2`, cat: `景點預約`, text: `官網預訂布達佩斯「匈牙利國會大廈」中文或英文導覽時段`, done: false },
+      { id: `chk3`, cat: `景點預約`, text: `官網預購維也納「熊布朗宮」指定入場時段（省 1–2 小時排隊）`, done: false },
+      { id: `chk4`, cat: `交通購票`, text: `訂妥跨國車票（MÁV 比價或 ÖBB / RegioJet 預選靠窗座）`, done: false },
+      { id: `chk5`, cat: `交通工具`, text: `手機預先下載 PID、BudapestGO 與 MÁV 官方 App`, done: false },
+      { id: `chk6`, cat: `證件與優惠`, text: `65 歲以上旅伴確認護照效期，於布拉格隨身攜帶享免費搭車`, done: false },
+      { id: `chk7`, cat: `行囊裝備`, text: `準備歐規兩腳圓插轉接頭（220V/50Hz）與防滑好走健走鞋`, done: false },
+      { id: `chk8`, cat: `穿搭準備`, text: `依日本同氣溫帶洋蔥式衣物，備防風外套應對多瑙河夜涼`, done: false }
+    ];
+
+    let appState = {
+      activeStop: `prague`,
+      activeDays: { prague: 0, vienna: 0, budapest: 0 },
+      hotelCity: `all`,
+      hotelTier: `all`,
+      planner: { age: `65plus`, hotel: `mid`, rail: `mav` },
+      checklist: DEFAULT_CHECKLIST.map(item => Object.assign({}, item))
+    };
+
+    let mapSvg, mapG, mapProjection, mapPath, mapWorldGeo;
+    let transitChartInstance = null;
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function selectRouteStop(stopId) {
+      const stop = ROUTE_STOPS.find(s => s.id === stopId);
+      if (!stop) return;
+      appState.activeStop = stopId;
+
+      const badge = document.getElementById(`stop-badge`);
+      const title = document.getElementById(`stop-title`);
+      const desc = document.getElementById(`stop-desc`);
+      if (badge) badge.textContent = stop.badge;
+      if (title) title.textContent = stop.name;
+      if (desc) desc.textContent = stop.desc;
+
+      document.querySelectorAll(`.stop-chip`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.stop === stopId);
+      });
+      updateMapMarkers();
+    }
+
+    function setMapFocus(region, btnEl) {
+      document.querySelectorAll(`.map-controls .filter-pill`).forEach(b => b.classList.remove(`is-active`));
+      if (btnEl) btnEl.classList.add(`is-active`);
+      drawVectorMap(region);
+      const summary = document.getElementById(`map-leg-summary`);
+      if (summary) {
+        if (region === `cz`) summary.textContent = `捷克放射網：布拉格 ↔ 庫特納霍拉（火車 60 分）｜布拉格 ↔ 庫倫洛夫（RegioJet 巴士 180 分）`;
+        else if (region === `at`) summary.textContent = `奧地利段：維也納 ↔ 瓦豪河谷（火車 60 分＋遊船 90 分，77 € 套票）`;
+        else if (region === `hu`) summary.textContent = `匈牙利段：維也納 ⇄ 布達佩斯（Railjet 150 分）｜布達佩斯 ↔ 聖安德烈（H5 鐵路 40 分）`;
+        else summary.textContent = `主幹路線：布拉格 → 維也納（約 4 小時）→ 布達佩斯 → 維也納機場（約 2.75 小時）`;
+      }
+    }
+
+    function renderStopChips() {
+      const wrap = document.getElementById(`route-stop-buttons`);
+      if (!wrap) return;
+      wrap.innerHTML = ROUTE_STOPS.map(s => `
+        <button type="button" class="stop-chip ${s.id === appState.activeStop ? `is-active` : ``}" data-stop="${s.id}" onclick="selectRouteStop('${s.id}')">
+          ${s.name.split(` `)[0]}
+        </button>
+      `).join(``);
+    }
+
+    function updateMapMarkers() {
+      if (!mapG || !mapProjection) return;
+      const primary = getCssToken(`--primary`);
+      const tertiary = getCssToken(`--tertiary`);
+      const onPrimary = getCssToken(`--on-primary`);
+      const onSurface = getCssToken(`--on-surface`);
+
+      mapG.selectAll(`.map-pin-circle`)
+        .attr(`r`, d => d.id === appState.activeStop ? 9 : (d.mins === null || d.id === `vienna` || d.id === `budapest` ? 7 : 5.5))
+        .attr(`fill`, d => d.id === appState.activeStop ? primary : (d.id === `prague` || d.id === `vienna` || d.id === `budapest` ? tertiary : onPrimary))
+        .attr(`stroke`, d => d.id === appState.activeStop ? onSurface : primary)
+        .attr(`stroke-width`, d => d.id === appState.activeStop ? 2.5 : 2);
+    }
+
+    function drawVectorMap(region) {
+      const svgNode = document.getElementById(`route-map-svg`);
+      if (!svgNode || typeof d3 === `undefined`) return;
+      const width = svgNode.clientWidth || 640;
+      const height = 420;
+
+      const viewConfig = {
+        all: { center: [16.6, 48.8], scale: Math.min(width * 5.2, 3300) },
+        cz: { center: [14.7, 49.55], scale: Math.min(width * 10.5, 6800) },
+        at: { center: [15.85, 48.22], scale: Math.min(width * 12, 7600) },
+        hu: { center: [19.05, 47.58], scale: Math.min(width * 14, 8800) }
+      }[region || `all`];
+
+      d3.select(svgNode).selectAll(`*`).remove();
+      mapSvg = d3.select(svgNode).attr(`viewBox`, `0 0 ${width} ${height}`);
+      mapG = mapSvg.append(`g`);
+
+      mapProjection = d3.geoMercator()
+        .center(viewConfig.center)
+        .scale(viewConfig.scale)
+        .translate([width / 2, height / 2]);
+      mapPath = d3.geoPath(mapProjection);
+
+      const landMuted = getCssToken(`--map-land-muted`);
+      const landActive = getCssToken(`--map-land-active`);
+      const borderCol = getCssToken(`--outline`);
+      const primary = getCssToken(`--primary`);
+      const tertiary = getCssToken(`--tertiary`);
+      const onSurface = getCssToken(`--on-surface`);
+      const brass = getCssToken(`--data-3`);
+
+      if (mapWorldGeo) {
+        const targetNames = [`Czechia`, `Czech Republic`, `Austria`, `Hungary`];
+        mapG.selectAll(`path.country-shape`)
+          .data(mapWorldGeo.features)
+          .join(`path`)
+          .attr(`class`, `country-shape`)
+          .attr(`d`, mapPath)
+          .attr(`fill`, d => targetNames.includes(d.properties.name) ? landActive : landMuted)
+          .attr(`stroke`, borderCol)
+          .attr(`stroke-width`, d => targetNames.includes(d.properties.name) ? 1.4 : 0.7);
+      }
+
+      const mainTrunk = [
+        ROUTE_STOPS.find(s => s.id === `prague`),
+        ROUTE_STOPS.find(s => s.id === `vienna`),
+        ROUTE_STOPS.find(s => s.id === `budapest`)
+      ].filter(Boolean);
+
+      const spurs = [
+        [`prague`, `kutna`],
+        [`prague`, `ck`],
+        [`vienna`, `wachau`],
+        [`budapest`, `szentendre`]
+      ];
+
+      const lineGen = d3.line()
+        .x(d => mapProjection([d.lon, d.lat])[0])
+        .y(d => mapProjection([d.lon, d.lat])[1])
+        .curve(d3.curveCatmullRom.alpha(0.5));
+
+      mapG.append(`path`)
+        .datum(mainTrunk)
+        .attr(`d`, lineGen)
+        .attr(`fill`, `none`)
+        .attr(`stroke`, primary)
+        .attr(`stroke-width`, 3)
+        .attr(`stroke-linecap`, `round`);
+
+      spurs.forEach(pair => {
+        const a = ROUTE_STOPS.find(s => s.id === pair[0]);
+        const b = ROUTE_STOPS.find(s => s.id === pair[1]);
+        if (!a || !b) return;
+        mapG.append(`path`)
+          .datum([a, b])
+          .attr(`d`, d3.line().x(d => mapProjection([d.lon, d.lat])[0]).y(d => mapProjection([d.lon, d.lat])[1]))
+          .attr(`fill`, `none`)
+          .attr(`stroke`, tertiary)
+          .attr(`stroke-width`, 2)
+          .attr(`stroke-dasharray`, `5 4`);
+      });
+
+      const nodeGroups = mapG.selectAll(`g.map-node`)
+        .data(ROUTE_STOPS)
+        .join(`g`)
+        .attr(`class`, `map-node`)
+        .attr(`transform`, d => {
+          const pt = mapProjection([d.lon, d.lat]);
+          return `translate(${pt[0]}, ${pt[1]})`;
+        })
+        .style(`cursor`, `pointer`)
+        .on(`click`, (ev, d) => selectRouteStop(d.id));
+
+      nodeGroups.append(`circle`)
+        .attr(`class`, `map-pin-circle`)
+        .attr(`r`, 6.5);
+
+      nodeGroups.append(`text`)
+        .attr(`x`, 11)
+        .attr(`y`, d => (d.id === `szentendre` ? -8 : 4))
+        .attr(`fill`, onSurface)
+        .style(`font-family`, `var(--font-body)`)
+        .style(`font-size`, `12px`)
+        .style(`font-weight`, `700`)
+        .text(d => d.name.split(` `)[0]);
+
+      if (region === `all`) {
+        const countryLabels = [
+          { name: `捷克`, coords: [15.4, 49.85] },
+          { name: `奧地利`, coords: [14.7, 47.6] },
+          { name: `匈牙利`, coords: [19.4, 46.9] }
+        ];
+        mapG.selectAll(`text.country-tag`)
+          .data(countryLabels)
+          .join(`text`)
+          .attr(`x`, d => mapProjection(d.coords)[0])
+          .attr(`y`, d => mapProjection(d.coords)[1])
+          .attr(`fill`, brass)
+          .style(`font-size`, `11px`)
+          .style(`font-weight`, `700`)
+          .style(`letter-spacing`, `0.15em`)
+          .style(`pointer-events`, `none`)
+          .text(d => d.name);
+      }
+
+      updateMapMarkers();
+    }
+
+    function initMapData() {
+      if (typeof topojson === `undefined` || typeof d3 === `undefined`) return;
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+        .then(res => res.json())
+        .then(topo => {
+          mapWorldGeo = topojson.feature(topo, topo.objects.countries);
+          drawVectorMap(`all`);
+        })
+        .catch(() => {
+          drawVectorMap(`all`);
+        });
+    }
+
+    function initTransitChart() {
+      const canvas = document.getElementById(`transit-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+      const ctx = canvas.getContext(`2d`);
+      if (transitChartInstance) transitChartInstance.destroy();
+
+      const cPrimary = getCssToken(`--data-1`);
+      const cEmerald = getCssToken(`--data-2`);
+      const cBrass = getCssToken(`--data-3`);
+      const cMuted = getCssToken(`--data-context`);
+      const cInk = getCssToken(`--on-surface`);
+      const cGrid = getCssToken(`--outline-variant`);
+
+      transitChartInstance = new Chart(ctx, {
+        type: `bar`,
+        data: {
+          labels: [
+            `布達佩斯 → 聖安德烈（H5 鐵路單程）`,
+            `布拉格 → 庫特納霍拉（直達火車單程）`,
+            `維也納 → 瓦豪河谷（火車單程）`,
+            `維也納 → 布達佩斯（Railjet 單程）`,
+            `布拉格 → 庫倫洛夫（RegioJet 巴士單程）`,
+            `布拉格 → 維也納（跨國火車單程）`,
+            `【避開選項】維也納 ↔ 哈修塔特（來回車程）`
+          ],
+          datasets: [{
+            label: `移動時間（分鐘）`,
+            data: [40, 60, 60, 150, 180, 240, 480],
+            backgroundColor: [cEmerald, cEmerald, cEmerald, cBrass, cPrimary, cPrimary, cMuted],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return `約 ${context.parsed.x} 分鐘（${(context.parsed.x / 60).toFixed(1)} 小時）`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: cGrid },
+              ticks: { color: cInk },
+              title: { display: true, text: `時間（分鐘）`, color: cInk }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: cInk, font: { size: 12, weight: `600` } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCityRibbon(cityKey) {
+      const ribbon = document.getElementById(`ribbon-${cityKey}`);
+      const days = CITY_DAYS[cityKey];
+      if (!ribbon || !days) return;
+      const activeIdx = appState.activeDays[cityKey] || 0;
+
+      ribbon.innerHTML = days.map((item, idx) => `
+        <button type="button"
+          class="day-arch-btn ${idx === activeIdx ? `is-active` : ``}"
+          role="tab"
+          aria-selected="${idx === activeIdx ? `true` : `false`}"
+          onclick="selectCityDay('${cityKey}', ${idx})">
+          <span class="day-num">${item.day}</span>
+          <span class="day-short-title">${item.short}</span>
+          <span class="day-rhythm-tag">${item.rhythm}</span>
+        </button>
+      `).join(``);
+
+      renderCitySpotlight(cityKey);
+    }
+
+    function renderCitySpotlight(cityKey) {
+      const box = document.getElementById(`spotlight-${cityKey}`);
+      const days = CITY_DAYS[cityKey];
+      if (!box || !days) return;
+      const item = days[appState.activeDays[cityKey] || 0];
+
+      box.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+          <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap; align-items:center;">
+            <span class="badge-terracotta">${item.day}</span>
+            <span class="badge-emerald">${item.rhythm}</span>
+          </div>
+          <h3 style="font-family:var(--font-headline); font-size:1.35rem; margin:var(--space-xs) 0;">${item.title}</h3>
+          <p class="prose">${item.body}</p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div class="day-hack-box">
+            <strong>省力關鍵秘訣</strong>
+            <span style="font-size:0.92rem;">${item.hack}</span>
+          </div>
+          <div class="day-food-box">
+            <strong>餐桌與消費筆記</strong>
+            <span style="font-size:0.92rem;">${item.food}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectCityDay(cityKey, index) {
+      appState.activeDays[cityKey] = index;
+      renderCityRibbon(cityKey);
+    }
+
+    function populateOverviewTable() {
+      const tbody = document.getElementById(`overview-table-body`);
+      if (!tbody) return;
+      const allRows = [
+        ...CITY_DAYS.prague.map(d => Object.assign({ cityName: `布拉格` }, d)),
+        ...CITY_DAYS.vienna.map(d => Object.assign({ cityName: `維也納` }, d)),
+        ...CITY_DAYS.budapest.map(d => Object.assign({ cityName: `布達佩斯` }, d))
+      ];
+      tbody.innerHTML = allRows.map(r => `
+        <tr>
+          <td><strong>${r.day}</strong></td>
+          <td>${r.cityName}</td>
+          <td><span class="badge-emerald">${r.rhythm}</span></td>
+          <td><strong>${r.short}</strong>：${r.hack}</td>
+          <td>${r.food}</td>
+        </tr>
+      `).join(``);
+    }
+
+    function toggleOverviewTable() {
+      const wrap = document.getElementById(`overview-table-wrap`);
+      const btn = document.getElementById(`toggle-table-btn`);
+      if (!wrap || !btn) return;
+      const isOpen = wrap.style.display !== `none`;
+      wrap.style.display = isOpen ? `none` : `block`;
+      btn.setAttribute(`aria-expanded`, isOpen ? `false` : `true`);
+      btn.textContent = isOpen ? `展開 20 天完整對照表` : `收合 20 天完整對照表`;
+    }
+
+    function renderHotels() {
+      const grid = document.getElementById(`hotel-grid`);
+      if (!grid) return;
+      grid.innerHTML = HOTELS.map(h => {
+        const matchCity = appState.hotelCity === `all` || appState.hotelCity === h.city;
+        const matchTier = appState.hotelTier === `all` || appState.hotelTier === h.tier;
+        return `
+          <article class="hotel-card ${matchCity && matchTier ? `` : `is-hidden`}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+              <span class="badge-terracotta">${h.cityLabel}</span>
+              <span class="badge-emerald">${h.tierLabel}</span>
+            </div>
+            <h3 style="font-family:var(--font-headline); font-size:1.3rem; margin:var(--space-xs) 0 0;">${h.name}</h3>
+            <div style="font-size:0.85rem; font-weight:700; color:var(--secondary);">${h.highlights}</div>
+            <p class="prose" style="font-size:0.93rem; color:var(--on-surface-variant);">${h.desc}</p>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function filterHotels(kind, val, btnEl) {
+      if (kind === `city`) appState.hotelCity = val;
+      if (kind === `tier`) appState.hotelTier = val;
+
+      const bar = btnEl ? btnEl.parentElement : null;
+      if (bar) {
+        const allBtns = Array.from(bar.querySelectorAll(`.filter-pill`));
+        allBtns.forEach(b => {
+          const fnAttr = b.getAttribute(`onclick`) || ``;
+          if (fnAttr.indexOf(`'${kind}'`) !== -1) {
+            b.classList.toggle(`is-active`, b === btnEl);
+          }
+        });
+      }
+      renderHotels();
+    }
+
+    function updatePlannerConfig() {
+      const ageEl = document.getElementById(`pref-age`);
+      const hotelEl = document.getElementById(`pref-hotel`);
+      const railEl = document.getElementById(`pref-rail`);
+      if (!ageEl || !hotelEl || !railEl) return;
+
+      appState.planner = {
+        age: ageEl.value,
+        hotel: hotelEl.value,
+        rail: railEl.value
+      };
+
+      const ageMap = {
+        '65plus': `布拉格市區大眾運輸<strong>完全免費</strong>（請務必隨身攜帶護照備查），直接省下 7 天通票費用；維也納買 7 日票（約 25 歐元）搭路面電車為主。`,
+        '50to64': `布拉格建議下載 <strong>PID App</strong> 直接買兩張 72 小時通票覆蓋七天，免找售票機；維也納配 7 日通票（約 25 歐元）。`,
+        'mixed': `65+ 長輩在布拉格憑護照免費搭車，其餘成員用 PID App 購買兩張 72 小時通票；維也納統一買 7 日通票（約 25 歐元）與瓦豪 77 歐元套票最省心。`
+      };
+
+      const tierHotels = HOTELS.filter(h => h.tier === appState.planner.hotel)
+        .map(h => `${h.cityLabel}「${h.name}」`).join(`、`);
+
+      const railMap = {
+        mav: `<strong>MÁV-START 官網／App</strong>：同班布達佩斯⇄維也納列車常比 ÖBB 便宜；下載 E-Train PDF 或用 App 出示 QR Code，並由設電梯的東站 Keleti 轉乘。`,
+        obb: `<strong>ÖBB 奧地利國鐵</strong>：與瓦豪河谷 77 歐元套票及布拉格→維也納段集中在同一平台管理，點對點早買選靠窗位。`,
+        regio: `<strong>RegioJet</strong>：適合連同「布拉格→庫倫洛夫直達巴士」及跨城火車一併搶訂早鳥靠窗席次。`
+      };
+
+      const box = document.getElementById(`planner-recommendation`);
+      if (box) {
+        box.innerHTML = `
+          <div style="font-size:var(--label-size); font-weight:700; color:var(--on-primary-container); margin-bottom:var(--space-xs);">你的專屬省力交通與宿選配置</div>
+          <p style="margin:0 0 var(--space-xs); font-size:0.92rem;"><strong>市區票券：</strong>${ageMap[appState.planner.age]}</p>
+          <p style="margin:0 0 var(--space-xs); font-size:0.92rem;"><strong>三城宿選：</strong>${tierHotels}</p>
+          <p style="margin:0; font-size:0.92rem;"><strong>跨國列車：</strong>${railMap[appState.planner.rail]}</p>
+        `;
+      }
+
+      persistAppState();
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById(`checklist-container`);
+      const counter = document.getElementById(`checklist-counter`);
+      const progress = document.getElementById(`checklist-progress`);
+      if (!container) return;
+
+      if (appState.checklist.length === 0) {
+        container.innerHTML = `<p style="color:var(--on-surface-variant); font-size:0.92rem;">目前清單為空，可於上方輸入框加入行前事項或點「重設為預設清單」。</p>`;
+      } else {
+        container.innerHTML = appState.checklist.map(item => `
+          <div class="checklist-item ${item.done ? `is-done` : ``}">
+            <input type="checkbox" id="${item.id}" ${item.done ? `checked` : ``} onchange="toggleChecklistItem('${item.id}')">
+            <label class="checklist-label" for="${item.id}">
+              <span class="checklist-cat">${item.cat}</span>
+              ${item.text}
+            </label>
+            <button type="button" class="remove-item-btn" aria-label="移除 ${item.text}" onclick="removeChecklistItem('${item.id}')">×</button>
+          </div>
+        `).join(``);
+      }
+
+      const doneCount = appState.checklist.filter(i => i.done).length;
+      const total = appState.checklist.length;
+      if (counter) counter.textContent = `已完成 ${doneCount} / ${total}`;
+      if (progress) progress.style.width = total > 0 ? `${Math.round((doneCount / total) * 100)}%` : `0%`;
+    }
+
+    function toggleChecklistItem(id) {
+      const target = appState.checklist.find(i => i.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      renderChecklist();
+      persistAppState();
+    }
+
+    function addChecklistItem() {
+      const input = document.getElementById(`new-task-input`);
+      const status = document.getElementById(`checklist-status`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) {
+        if (status) {
+          status.textContent = `請先輸入備忘內容再加入清單。`;
+          status.classList.add(`is-error`);
+        }
+        return;
+      }
+      if (status) {
+        status.textContent = `已加入行前清單並儲存。`;
+        status.classList.remove(`is-error`);
+      }
+      appState.checklist.unshift({
+        id: `usr_${Date.now()}`,
+        cat: `自訂備忘`,
+        text: val,
+        done: false
+      });
+      input.value = ``;
+      renderChecklist();
+      persistAppState();
+    }
+
+    function removeChecklistItem(id) {
+      appState.checklist = appState.checklist.filter(i => i.id !== id);
+      renderChecklist();
+      persistAppState();
+    }
+
+    function handleResetChecklist(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再點一次確認重設`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `重設為預設清單`;
+      appState.checklist = DEFAULT_CHECKLIST.map(item => Object.assign({}, item));
+      const status = document.getElementById(`checklist-status`);
+      if (status) {
+        status.textContent = `已恢復為預設 8 項行前預約清單。`;
+        status.classList.remove(`is-error`);
+      }
+      renderChecklist();
+      persistAppState();
+    }
+
+    function exportItinerarySummary() {
+      const status = document.getElementById(`checklist-status`);
+      const lines = [
+        `中歐二十日慢旅（布拉格7天＋維也納7天＋布達佩斯6天）個人配置摘要`,
+        `==================================================`,
+        `年齡設定：${appState.planner.age} | 宿選等級：${appState.planner.hotel} | 鐵路偏好：${appState.planner.rail}`,
+        ``,
+        `行前預約與準備清單：`
+      ].concat(appState.checklist.map(i => `${i.done ? `[已完成]` : `[待辦]`} (${i.cat}) ${i.text}`));
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `central_europe_20day_plan.txt`
+        });
+        if (status) {
+          status.textContent = `已匯出 personal plan 純文字檔案。`;
+          status.classList.remove(`is-error`);
+        }
+      } else {
+        if (status) {
+          status.textContent = `已於目前環境備妥摘要（目前共 ${appState.checklist.length} 項清單）。`;
+          status.classList.remove(`is-error`);
+        }
+      }
+    }
+
+    async function persistAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            planner: appState.planner,
+            checklist: appState.checklist
+          });
+        } catch (e) {
+          /* silent fallback */
+        }
+      }
+    }
+
+    async function restoreAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.planner) {
+              appState.planner = Object.assign(appState.planner, saved.planner);
+              const ageEl = document.getElementById(`pref-age`);
+              const hotelEl = document.getElementById(`pref-hotel`);
+              const railEl = document.getElementById(`pref-rail`);
+              if (ageEl && appState.planner.age) ageEl.value = appState.planner.age;
+              if (hotelEl && appState.planner.hotel) hotelEl.value = appState.planner.hotel;
+              if (railEl && appState.planner.rail) railEl.value = appState.planner.rail;
+            }
+            if (Array.isArray(saved.checklist)) {
+              appState.checklist = saved.checklist;
+            }
+          }
+        } catch (e) {
+          /* use defaults */
+        }
+      }
+    }
+
+    function initScrollReveals() {
+      const nodes = document.querySelectorAll(`.reveal-section`);
+      if (!(`IntersectionObserver` in window)) {
+        nodes.forEach(n => n.classList.add(`is-visible`));
+        return;
+      }
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      nodes.forEach(n => obs.observe(n));
+    }
+
+    async function initApp() {
+      await restoreAppState();
+
+      renderStopChips();
+      selectRouteStop(`prague`);
+      initMapData();
+      initTransitChart();
+
+      renderCityRibbon(`prague`);
+      renderCityRibbon(`vienna`);
+      renderCityRibbon(`budapest`);
+      populateOverviewTable();
+      renderHotels();
+
+      updatePlannerConfig();
+      renderChecklist();
+      initScrollReveals();
+
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
